@@ -1,0 +1,261 @@
+---
+// The Christmas hub (docs/christmans-plan.md §1): every category, then every pattern with filters
+// by craft and difficulty.
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ChristmasTabs from '../../components/christmas/ChristmasTabs.astro';
+import PatternGallery from '../../components/christmas/PatternGallery.astro';
+import MoreChristmas from '../../components/christmas/MoreChristmas.astro';
+import { designs, designBySlug } from '../../data/christmas/designs';
+import { categories, imageAlt, imagePath, imageSize, patternPath } from '../../data/christmas/categories';
+import { SITE_NAME, SITE_URL } from '../../data/site';
+
+const title = `Christmas Craft Patterns: ${designs.length} Free Designs | ${SITE_NAME}`;
+const description = `${designs.length} free Christmas patterns for cross stitch, Perler beads, pixel art and tapestry crochet, plus a name maker. Printable, with thread and bead counts.`;
+
+// A picture for each category card.
+const cover: Record<string, string> = {
+  'christmas-cross-stitch-patterns': 'santa-face',
+  'christmas-perler-bead-patterns': 'gingerbread-man',
+  'christmas-pixel-art': 'christmas-tree',
+  'christmas-ornament-cross-stitch': 'blue-snowflake-bauble',
+  'christmas-crochet-charts': 'christmas-stocking',
+  'christmas-text-cross-stitch': 'noel',
+};
+
+const crafts = [
+  { id: 'cross-stitch-pattern', label: 'Cross stitch', anchor: '' },
+  { id: 'perler-bead-pattern', label: 'Perler beads', anchor: '#perler-beads' },
+  { id: 'pixel-art', label: 'Pixel art', anchor: '#pixel-art' },
+] as const;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Christmas craft patterns',
+    description,
+    url: `${SITE_URL}/christmas`,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    hasPart: categories.map((c) => ({ '@type': 'CollectionPage', name: c.h1, url: `${SITE_URL}/${c.slug}` })),
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: designs.length,
+      itemListElement: designs.map((d, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}${patternPath(d)}`, name: d.name })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Christmas', item: `${SITE_URL}/christmas` },
+    ],
+  },
+];
+const og = designBySlug('santa-face')!;
+---
+
+<Layout title={title} description={description} ogImage={imagePath(og, 'cross-stitch-pattern')} ogImageSize={imageSize(og)} ogImageAlt={imageAlt(og, 'cross-stitch-pattern')} schema={schema}>
+  <Header />
+
+  <main id="main" tabindex="-1" class="flex-1 w-full outline-none">
+    <section class="wrap pt-3xl">
+      <ChristmasTabs current="/christmas" />
+      <h1 class="display-xl hub-title mt-2xl">Christmas craft patterns</h1>
+      <p class="lead mt-lg max-w-[54ch]">{designs.length} small, original Christmas designs, each one ready as a cross stitch chart, a Perler bead pattern and pixel art. Free to print, with the threads and beads you need.</p>
+    </section>
+
+    <section class="wrap section-gap" aria-labelledby="cats-title">
+      <h2 id="cats-title" class="display-lg mb-2xl">Choose a craft</h2>
+      <ul class="cats reveal-children">
+        {categories.map((c) => {
+          const d = designBySlug(cover[c.slug])!;
+          const size = imageSize(d);
+          return (
+            <li>
+              <a href={`/${c.slug}`} class="cat">
+                <span class="cat-plate sheet">
+                  <img src={imagePath(d, c.image)} width={size.width} height={size.height} alt={imageAlt(d, c.image)} loading="eager" decoding="async" class:list={[c.image === 'pixel-art' && 'pixelated']} />
+                </span>
+                <span class="cat-text">
+                  <span class="display-lg cat-name">{c.short}</span>
+                  <span>{c.lead.split('. ')[0].replace(/\.$/, '')}.</span>
+                  <span class="small tabular cat-count">{c.tool === 'text' ? 'Type your own' : `${c.designs.length} patterns`}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="wrap section-gap" aria-labelledby="all-title">
+      <h2 id="all-title" class="display-lg">Every pattern</h2>
+      <form class="filters mt-xl" data-filters aria-label="Filter patterns">
+        <fieldset>
+          <legend class="small">Show as</legend>
+          <div class="choices">
+            {crafts.map((c, i) => (
+              <label class="choice">
+                <input type="radio" name="craft" value={c.id} data-anchor={c.anchor} checked={i === 0} />{c.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="small">Level</legend>
+          <div class="choices">
+            {['All', 'Beginner', 'Intermediate'].map((l, i) => (
+              <label class="choice">
+                <input type="radio" name="level" value={l.toLowerCase()} checked={i === 0} />{l}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p class="small tabular count" data-count aria-live="polite">{designs.length} patterns</p>
+      </form>
+      <div class="mt-2xl">
+        <PatternGallery designs={designs} kind="cross-stitch-pattern" filterable />
+      </div>
+    </section>
+
+    <section class="wrap section-gap">
+      <div class="thread-field make-own">
+        <div>
+          <h2 class="display-lg">Make your own Christmas pattern</h2>
+          <p class="mt-md max-w-[52ch]">Turn any photo into a cross stitch chart in Christmas reds, greens and golds, or <a href="/christmas-text-cross-stitch" class="link">stitch a name and year</a>. Free, and nothing leaves your device.</p>
+        </div>
+        <a href="/cross-stitch-pattern-maker?palette=christmas" class="btn-primary make-btn">Open the pattern maker</a>
+      </div>
+    </section>
+
+    <MoreChristmas hub={false} exclude={categories.map((c) => c.slug)} />
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  // Filters: swap every card's picture and link to the chosen craft, and hide cards by level.
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  const grid = document.querySelector<HTMLElement>('[data-pattern-grid]');
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const kinds: Record<string, string> = {
+    'cross-stitch-pattern': 'cross stitch pattern, shown stitched on Aida',
+    'perler-bead-pattern': 'Perler bead pattern, shown as ironed beads',
+    'pixel-art': 'pixel art on a grid',
+  };
+  if (form && grid) {
+    form.addEventListener('change', () => {
+      const f = new FormData(form);
+      const craft = String(f.get('craft'));
+      const level = String(f.get('level'));
+      const anchor = form.querySelector<HTMLInputElement>(`input[name="craft"][value="${craft}"]`)?.dataset.anchor ?? '';
+      let shown = 0;
+      grid.querySelectorAll<HTMLLIElement>('li').forEach((li) => {
+        const slug = li.dataset.slug!;
+        const img = li.querySelector<HTMLImageElement>('[data-card-img]')!;
+        const link = li.querySelector<HTMLAnchorElement>('[data-card-link]')!;
+        img.src = `/images/christmas/${slug}-${craft}.png`;
+        img.alt = `${li.dataset.name} ${kinds[craft]}`;
+        img.classList.toggle('pixelated', craft === 'pixel-art');
+        link.href = `/christmas/${slug}-cross-stitch${anchor}`;
+        const hide = level !== 'all' && li.dataset.difficulty !== level;
+        li.hidden = hide;
+        if (!hide) shown++;
+      });
+      if (count) count.textContent = `${shown} ${shown === 1 ? 'pattern' : 'patterns'}`;
+    });
+  }
+</script>
+
+<style>
+  .hub-title {
+    font-size: clamp(2.8rem, 1rem + 7vw, 9rem);
+    max-width: 12ch;
+  }
+  .cats {
+    display: grid;
+    gap: 12px;
+  }
+  @media (min-width: 700px) {
+    .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1100px) {
+    .cats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .cat {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    gap: 16px;
+    height: 100%;
+    padding: 12px;
+    background: var(--color-mat-raised);
+    transition: transform 220ms var(--ease-out);
+  }
+  .cat:hover { transform: translateY(-3px); }
+  .cat:hover .cat-name { text-decoration: underline; text-decoration-thickness: 2px; }
+  .cat-plate {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    position: relative;
+    overflow: hidden;
+  }
+  .cat-plate img { position: absolute; inset: 10%; width: 80%; height: 80%; object-fit: contain; }
+  .pixelated { image-rendering: pixelated; }
+  .cat-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-block: 6px;
+  }
+  .cat-name { font-size: clamp(1.8rem, 1.2rem + 1.4vw, 2.6rem); }
+  .cat-count { margin-top: auto; color: var(--color-muted); }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-lg) var(--spacing-2xl);
+  }
+  .filters fieldset { border: 0; padding: 0; margin: 0; }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 14px;
+    background: var(--color-mat-raised);
+    cursor: pointer;
+  }
+  .choice:has(input:checked) {
+    background: var(--color-text);
+    color: var(--color-mat);
+  }
+  .choice:has(input:focus-visible) { outline: 3px solid var(--color-action); outline-offset: 2px; }
+  .choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .count { margin-left: auto; padding-bottom: 12px; }
+  .make-own {
+    display: grid;
+    gap: var(--spacing-xl);
+    padding: clamp(28px, 5vw, 64px);
+    align-items: end;
+  }
+  @media (min-width: 900px) {
+    .make-own { grid-template-columns: 1fr auto; }
+  }
+  .make-btn {
+    background: var(--color-thread-ink);
+    color: var(--color-thread);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cat { transition: none; }
+  }
+</style>

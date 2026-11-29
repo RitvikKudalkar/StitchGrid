@@ -81,6 +81,15 @@ export function initWorkbench(root: HTMLElement) {
   }
   applyCraft(craft);
 
+  // ?palette=christmas (from a "Make your own" link) picks that preset palette on load.
+  const preset = new URLSearchParams(location.search).get('palette');
+  const presetIndex = preset ? craft.palettes.findIndex((p) => p.preset === preset) : -1;
+  if (presetIndex > 0) {
+    paletteIndex = presetIndex;
+    const select = $<HTMLSelectElement>('[data-option="palette"]');
+    if (select) select.value = String(presetIndex);
+  }
+
   // ---------- Rendering ----------
   function paletteRequest(): [string, PaletteFilter | undefined] {
     const choice = craft.palettes[paletteIndex];

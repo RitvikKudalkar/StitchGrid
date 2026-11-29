@@ -16,3 +16,6 @@ export const WEB3FORMS_ACCESS_KEY = 'aaa77c75-7a9d-4690-9af1-063741576c9a';
 
 /** GA4 measurement ID. Analytics and the consent banner are off while this is empty. */
 export const GA_ID = 'G-CM5YGT62GZ';
+
+/** The sister site's Christmas games page, linked from every Christmas page. */
+export const SISTER_CHRISTMAS = { name: 'ScoreSheetSquare', url: 'https://scoresheetsquare.com/christmas', pitch: 'Free printable Christmas party games and score sheets.' };

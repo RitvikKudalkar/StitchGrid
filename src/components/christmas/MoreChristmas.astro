@@ -1,0 +1,60 @@
+---
+// "More Christmas ideas" (docs/christmans-plan.md §4.6): the hub, related categories, and the
+// sister site's Christmas games.
+import { categories } from '../../data/christmas/categories';
+import { SISTER_CHRISTMAS } from '../../data/site';
+
+interface Props {
+  /** Category slugs to skip, usually the current page's. */
+  exclude?: string[];
+  /** Hide the hub link (on the hub itself). */
+  hub?: boolean;
+}
+
+const { exclude = [], hub = true } = Astro.props;
+const links = categories.filter((c) => !exclude.includes(c.slug));
+---
+
+<section class="wrap section-gap more" aria-labelledby="more-christmas">
+  <div class="more-box raised">
+    <h2 id="more-christmas" class="display-lg">More Christmas ideas</h2>
+    <ul class="more-links mt-xl">
+      {hub && (
+        <li><a href="/christmas" class="more-link"><span class="title">All Christmas patterns</span><span class="small">Every design, every craft, in one place</span></a></li>
+      )}
+      {links.map((c) => (
+        <li><a href={`/${c.slug}`} class="more-link"><span class="title">{c.h1}</span><span class="small">{c.lead.split('. ')[0].replace(/\.$/, '')}</span></a></li>
+      ))}
+      <li>
+        <a href={SISTER_CHRISTMAS.url} class="more-link sister" rel="noopener">
+          <span class="title">Christmas games at {SISTER_CHRISTMAS.name}</span>
+          <span class="small">{SISTER_CHRISTMAS.pitch}</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .more { margin-bottom: var(--spacing-section); }
+  .more-box { padding: clamp(24px, 4vw, 48px); }
+  .more-links {
+    display: grid;
+    gap: 4px 24px;
+  }
+  @media (min-width: 800px) {
+    .more-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1200px) {
+    .more-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .more-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 0;
+    border-top: 2px solid currentColor;
+  }
+  .more-link:hover .title { text-decoration: underline; text-decoration-thickness: 2px; }
+  .sister .title::after { content: ' ↗'; }
+</style>

@@ -5,6 +5,7 @@ import StitchedWord from './StitchedWord.astro';
 import { GA_ID } from '../data/site';
 import { guides } from '../data/guides';
 import { liveTools, tools } from '../data/tools';
+import { categories } from '../data/christmas/categories';
 
 const threads = [...new Set(tools.map((t) => t.thread))];
 ---
@@ -20,7 +21,10 @@ const threads = [...new Set(tools.map((t) => t.thread))];
       </div>
 
       <div class="lg:col-span-3 flex flex-col gap-sm">
-        <p class="title">Guides</p>
+        <p class="title">Christmas</p>
+        <a href="/christmas" class="footer-link">Christmas craft patterns</a>
+        {categories.map((c) => <a href={`/${c.slug}`} class="footer-link">{c.h1}</a>)}
+        <p class="title mt-lg">Guides</p>
         {guides.map((g) => <a href={`/guides/${g.slug}`} class="footer-link">{g.title}</a>)}
       </div>
 

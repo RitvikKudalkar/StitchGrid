@@ -1,6 +1,6 @@
 ---
-// A plain bar: wordmark, the live tools, Guides, About and the theme switch. On narrow
-// screens the tools and About fold into a small Tools menu.
+// A plain bar: wordmark, the live tools, Christmas, Guides, About and the theme switch. On
+// narrow screens the tools, Guides and About fold into a small Tools menu.
 import Mark from './Mark.astro';
 import { liveTools } from '../data/tools';
 
@@ -22,10 +22,12 @@ const toolLinks = liveTools.map((t) => ({ href: `/${t.slug}`, label: t.tab, full
       <summary class="nav-link">Tools</summary>
       <ul class="menu sheet">
         {toolLinks.map((l) => <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.full}</a></li>)}
+        <li><a href="/guides">Guides</a></li>
         <li><a href="/about">About</a></li>
       </ul>
     </details>
-    <a href="/guides" class="nav-link" aria-current={path.startsWith('/guides') ? 'page' : undefined}>Guides</a>
+    <a href="/christmas" class="nav-link" aria-current={path.startsWith('/christmas') ? 'page' : undefined}>Christmas</a>
+    <a href="/guides" class="nav-link wide-only" aria-current={path.startsWith('/guides') ? 'page' : undefined}>Guides</a>
     <a href="/about" class="nav-link wide-only" aria-current={path === '/about' ? 'page' : undefined}>About</a>
     <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch between light and dark mat">
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
