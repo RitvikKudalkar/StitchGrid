@@ -16,7 +16,8 @@
     "test": "vitest run",
     "render:examples": "node scripts/render-examples.mjs",
     "render:icons": "node scripts/render-icons.mjs",
-    "seo": "node scripts/seo-audit.mjs"
+    "seo": "node scripts/seo-audit.mjs",
+    "render:christmas": "node scripts/render-christmas.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

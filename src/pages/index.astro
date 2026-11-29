@@ -9,6 +9,11 @@ import { archive } from '../data/archive';
 import { examples } from '../data/examples';
 import { faqSchema, siteSchemas, type Faq } from '../data/schema';
 import { toolBySlug } from '../data/tools';
+import PatternGallery from '../components/christmas/PatternGallery.astro';
+import { designs, designBySlug } from '../data/christmas/designs';
+
+// Seasonal: five of the Christmas patterns, linking to the hub.
+const christmasPicks = ['red-bauble', 'snowman', 'santa-face', 'christmas-tree', 'gingerbread-man'].map((s) => designBySlug(s)!);
 
 const title = 'PatternSquare: Turn Photos Into Craft Patterns, Free';
 const description = 'Free tools that turn your photo into a cross stitch chart, pixel art or Minecraft build plan. Private: your photo never leaves your device.';
@@ -74,6 +79,17 @@ const faqs: Faq[] = [
         </div>
         <Workbench crafts={['cross-stitch', 'pixel-art', 'minecraft']} cellsWide={64} colours={12} />
       </FolderStack>
+    </section>
+
+    <section id="christmas" class="wrap section-gap christmas-strip" aria-labelledby="christmas-title">
+      <div class="flex flex-wrap items-end justify-between gap-lg mb-2xl">
+        <div>
+          <h2 id="christmas-title" class="display-lg">Free Christmas patterns</h2>
+          <p class="mt-md max-w-[52ch]">{designs.length} small, original designs for cross stitch, Perler beads, pixel art and crochet, plus a name and year maker.</p>
+        </div>
+        <a href="/christmas" class="btn-primary">See all Christmas patterns</a>
+      </div>
+      <PatternGallery designs={christmasPicks} kind="cross-stitch-pattern" />
     </section>
 
     <section id="examples" class="field" style={`--c: ${sections.examples.color}; --ink: ${sections.examples.ink}`}>

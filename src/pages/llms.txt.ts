@@ -2,6 +2,7 @@
 import { guides } from '../data/guides';
 import { SITE_NAME, SITE_URL } from '../data/site';
 import { liveTools } from '../data/tools';
+import { categories } from '../data/christmas/categories';
 
 export function GET() {
   const lines = [
@@ -12,6 +13,11 @@ export function GET() {
     '## Tools',
     '',
     ...liveTools.map((t) => `- [${t.name}](${SITE_URL}/${t.slug}): ${t.pitch}`),
+    '',
+    '## Christmas patterns',
+    '',
+    `- [Christmas craft patterns](${SITE_URL}/christmas): every free Christmas design, by craft and level`,
+    ...categories.map((c) => `- [${c.h1}](${SITE_URL}/${c.slug}): ${c.description}`),
     '',
     '## Guides',
     '',

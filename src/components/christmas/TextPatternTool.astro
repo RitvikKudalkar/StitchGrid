@@ -1,0 +1,135 @@
+---
+// Type a name or message, pick a colour and a border, and get a cross stitch chart with a PDF.
+// Everything happens in the browser (src/scripts/christmas-text.ts).
+import { BORDERS, TEXT_COLOURS, type TextOptions } from '../../data/christmas/text-pattern';
+import { COLOURS } from '../../data/christmas/designs';
+import dmc from '../../palettes/dmc.json';
+
+interface Props {
+  heading: string;
+  intro: string;
+  defaults: TextOptions;
+}
+
+const { heading, intro, defaults } = Astro.props;
+const hex = (ch: keyof typeof COLOURS) => dmc.colors.find((c) => c.code === COLOURS[ch].dmc)!.hex;
+---
+
+<section id="make-it" class="wrap section-gap" aria-labelledby="text-tool-title" data-text-tool>
+  <h2 id="text-tool-title" class="display-lg">{heading}</h2>
+  <p class="mt-md max-w-[60ch]">{intro}</p>
+
+  <div class="tool mt-2xl">
+    <form class="controls slip" data-text-form>
+      <label class="control">
+        <span class="title">First line</span>
+        <input class="field" name="line1" maxlength="14" autocomplete="off" value={defaults.lines[0] ?? ''} />
+      </label>
+      <label class="control">
+        <span class="title">Second line <span class="small muted">(optional)</span></span>
+        <input class="field" name="line2" maxlength="14" autocomplete="off" value={defaults.lines[1] ?? ''} />
+      </label>
+      <p class="small muted">Up to 14 letters, numbers or <code>! . , ' - &amp;</code> per line.</p>
+
+      <fieldset class="control">
+        <legend class="title">Thread colour</legend>
+        <div class="choices">
+          {TEXT_COLOURS.map((c) => (
+            <label class="choice">
+              <input type="radio" name="colour" value={c.char} checked={c.char === defaults.colour} />
+              <span class="dot" style={`background:${hex(c.char)}`} aria-hidden="true" />
+              {c.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="control">
+        <legend class="title">Border</legend>
+        <div class="choices">
+          {BORDERS.map((b) => (
+            <label class="choice">
+              <input type="radio" name="border" value={b.id} checked={b.id === defaults.border} />
+              {b.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="preview">
+      <div class="sheet chart-box">
+        <canvas data-text-chart class="chart" role="img" aria-label="Your text as a cross stitch chart"></canvas>
+      </div>
+      <p class="small tabular mt-md" data-text-facts aria-live="polite"></p>
+      <div class="flex flex-wrap gap-sm mt-lg">
+        <button type="button" class="btn-primary" data-text-pdf>Download the PDF chart</button>
+        <button type="button" class="btn-secondary" data-text-png>Download as an image</button>
+      </div>
+      <p class="small text-muted mt-sm">Made in your browser; nothing you type is sent anywhere.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tool {
+    display: grid;
+    gap: var(--spacing-xl);
+    align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .tool { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-lg);
+  }
+  .control {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .control .field { border-color: var(--color-sheet-raised); }
+  .muted { color: var(--color-sheet-muted); }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 12px;
+    background: var(--color-sheet-raised);
+    cursor: pointer;
+  }
+  .choice:has(input:checked) {
+    background: var(--color-sheet-ink);
+    color: var(--color-sheet);
+  }
+  .choice:has(input:focus-visible) { outline: 3px solid var(--color-action); outline-offset: 2px; }
+  .choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .dot {
+    width: 14px;
+    height: 14px;
+    outline: 1px solid rgba(255, 255, 255, 0.5);
+  }
+  .chart-box { padding: 12px; }
+  .chart { display: block; width: 100%; }
+</style>
+
+<script>
+  import '../../scripts/christmas-text';
+</script>

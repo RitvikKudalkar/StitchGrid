@@ -1,0 +1,166 @@
+---
+// The six Christmas category pages (docs/christmans-plan.md §1 and §4): heading, gallery,
+// "make your own", how to use them, questions, and more Christmas ideas. Copy lives in
+// src/data/christmas/categories.ts.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ChristmasTabs from '../components/christmas/ChristmasTabs.astro';
+import PatternGallery from '../components/christmas/PatternGallery.astro';
+import MoreChristmas from '../components/christmas/MoreChristmas.astro';
+import TextPatternTool from '../components/christmas/TextPatternTool.astro';
+import { categories, imageAlt, imagePath, imageSize, patternPath, type Category } from '../data/christmas/categories';
+import { faqSchema } from '../data/schema';
+import { SITE_NAME, SITE_URL } from '../data/site';
+
+export function getStaticPaths() {
+  return categories.map((category) => ({ params: { category: category.slug }, props: { category } }));
+}
+
+interface Props {
+  category: Category;
+}
+
+const { category: c } = Astro.props;
+const url = `${SITE_URL}/${c.slug}`;
+const pageTitle = c.title.length + SITE_NAME.length + 3 <= 60 ? `${c.title} | ${SITE_NAME}` : c.title;
+const unit = c.craft === 'perler' ? 'beads' : c.craft === 'pixel' ? 'pixels' : 'stitches';
+const lead = c.designs[0];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: c.h1,
+    description: c.description,
+    url,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: c.designs.length,
+      itemListElement: c.designs.map((d, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}${patternPath(d)}`, name: d.name })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Christmas', item: `${SITE_URL}/christmas` },
+      { '@type': 'ListItem', position: 3, name: c.h1, item: url },
+    ],
+  },
+  faqSchema(c.faqs),
+];
+---
+
+<Layout title={pageTitle} description={c.description} ogImage={imagePath(lead, c.image)} ogImageSize={imageSize(lead)} ogImageAlt={imageAlt(lead, c.image)} schema={schema}>
+  <Header />
+
+  <main id="main" tabindex="-1" class="flex-1 w-full outline-none">
+    <section class="wrap pt-3xl">
+      <ChristmasTabs current={`/${c.slug}`} />
+      <h1 class="display-xl cat-title mt-2xl">{c.h1}</h1>
+      <p class="lead mt-lg max-w-[52ch]">{c.lead}</p>
+      {c.makeOwn && (
+        <p class="mt-xl"><a href="#make-your-own" class="link">Or make one from your own photo</a></p>
+      )}
+    </section>
+
+    {c.tool === 'text' && (
+      <TextPatternTool
+        heading="Type your name or message"
+        intro="Pick a colour and a border. The chart updates as you type."
+        defaults={{ lines: ['Merry & bright', '2026'], colour: 'R', border: 'holly' }}
+      />
+    )}
+
+    <section class="wrap section-gap" aria-labelledby="gallery-title">
+      <h2 id="gallery-title" class="display-lg mb-2xl">{c.tool === 'text' ? 'Ready-made lettering' : `${c.designs.length} patterns`}</h2>
+      <PatternGallery designs={c.designs} kind={c.image} anchor={c.anchor} unit={unit} eager={c.tool === 'text' ? 0 : 5} />
+    </section>
+
+    {c.tool === 'personaliser' && (
+      <TextPatternTool
+        heading="Add a name and year"
+        intro="Stitch a name and the year as an ornament of its own, or as a tag to hang beside one of the designs above. A short name with the year fits a 3 inch hoop."
+        defaults={{ lines: ['Ava', '2026'], colour: 'R', border: 'snowflake' }}
+      />
+    )}
+
+    {c.makeOwn && (
+      <section id="make-your-own" class="wrap section-gap">
+        <div class="thread-field make-own">
+          <div>
+            <h2 class="display-lg">Make your own Christmas pattern</h2>
+            <p class="mt-md max-w-[52ch]">Turn any photo into a pattern in Christmas reds, greens and golds. It opens with the Christmas colours already chosen. Free, and your photo never leaves your device.</p>
+          </div>
+          <a href={c.makeOwn.href} class="btn-primary make-btn">{c.makeOwn.label}</a>
+        </div>
+      </section>
+    )}
+
+    <section class="wrap section-gap" aria-labelledby="howto-title">
+      <div class="article">
+        <h2 id="howto-title" class="display-lg">How to use these patterns</h2>
+        {c.howTo.map((block) => (
+          <>
+            <h3 class="title">{block.heading}</h3>
+            {block.paragraphs.map((p) => <p>{p}</p>)}
+            {block.list && <ul>{block.list.map((li) => <li>{li}</li>)}</ul>}
+          </>
+        ))}
+      </div>
+    </section>
+
+    <section class="wrap section-gap" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="display-lg">Questions</h2>
+      <dl class="faqs mt-2xl">
+        {c.faqs.map((f) => (
+          <div class="faq">
+            <dt class="title">{f.question}</dt>
+            <dd class="mt-xs">{f.answer}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <MoreChristmas exclude={[c.slug]} />
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .cat-title {
+    font-size: clamp(2.6rem, 1rem + 6vw, 7.5rem);
+    max-width: 16ch;
+  }
+  .article h3 { margin-top: 1.6em; }
+  .make-own {
+    display: grid;
+    gap: var(--spacing-xl);
+    padding: clamp(28px, 5vw, 64px);
+    align-items: end;
+  }
+  @media (min-width: 900px) {
+    .make-own { grid-template-columns: 1fr auto; }
+  }
+  .make-btn {
+    background: var(--color-thread-ink);
+    color: var(--color-thread);
+  }
+  .faqs {
+    display: grid;
+    gap: var(--spacing-xl) var(--spacing-3xl);
+    max-width: 1100px;
+  }
+  @media (min-width: 900px) {
+    .faqs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .faq {
+    padding-top: var(--spacing-md);
+    border-top: 2px solid currentColor;
+  }
+  .faq dd { line-height: 1.55; max-width: 60ch; }
+</style>

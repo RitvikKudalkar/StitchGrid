@@ -2,6 +2,7 @@
 // The photo arrives as pixels from this same tab and never leaves the device.
 
 import dmc from '../palettes/dmc.json';
+import dmcChristmas from '../palettes/dmc-christmas.json';
 import minecraft from '../palettes/minecraft.json';
 import pico8 from '../palettes/pico8.json';
 import gameboy from '../palettes/gameboy.json';
@@ -10,7 +11,7 @@ import { preparePalette, type Palette, type PaletteFile, type PaletteFilter } fr
 import { makePattern, type PatternOptions } from '../engine/pattern';
 import type { Pixels } from '../engine/resize';
 
-const files: Record<string, PaletteFile> = { dmc, minecraft, pico8, gameboy, nes };
+const files: Record<string, PaletteFile> = { dmc, 'dmc-christmas': dmcChristmas, minecraft, pico8, gameboy, nes };
 const palettes = new Map<string, Palette>();
 let source: Pixels | null = null;
 

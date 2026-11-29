@@ -1,0 +1,117 @@
+---
+// A grid of Christmas pattern cards: the render on chart paper, the name, and a tag strip with
+// difficulty, size and colours. Each card opens the pattern page at the section for this craft.
+// With `filterable`, cards carry data attributes the hub's filter script reads.
+import type { Design } from '../../data/christmas/designs';
+import { imageAlt, imagePath, imageSize, patternPath, type ImageKind } from '../../data/christmas/categories';
+import { colourCount, difficulty } from '../../data/christmas/patterns';
+
+interface Props {
+  designs: Design[];
+  kind: ImageKind;
+  /** Section of the pattern page to open; omitted for cross stitch (the top of the page). */
+  anchor?: string;
+  unit?: string;
+  filterable?: boolean;
+  /** Load the first few images straight away (galleries near the top of the page). */
+  eager?: number;
+}
+
+const { designs, kind, anchor, unit = 'stitches', filterable = false, eager = 0 } = Astro.props;
+const hash = anchor && anchor !== 'cross-stitch' ? `#${anchor}` : '';
+---
+
+<ul class="pattern-grid reveal-children" data-pattern-grid={filterable ? '' : undefined}>
+  {designs.map((d, i) => {
+    const size = imageSize(d);
+    const level = difficulty(d);
+    return (
+      <li data-difficulty={filterable ? level.toLowerCase() : undefined} data-slug={filterable ? d.slug : undefined} data-name={filterable ? d.name : undefined}>
+        <a href={`${patternPath(d)}${hash}`} class="card" data-card-link={filterable ? '' : undefined}>
+          <span class="plate sheet">
+            <img
+              src={imagePath(d, kind)}
+              width={size.width}
+              height={size.height}
+              alt={imageAlt(d, kind)}
+              loading={i < eager ? 'eager' : 'lazy'}
+              decoding="async"
+              class:list={['plate-img', kind === 'pixel-art' && 'pixelated']}
+              data-card-img={filterable ? '' : undefined}
+            />
+          </span>
+          <span class="card-name">{d.name}</span>
+          <span class="card-tags small tabular">
+            <span class:list={['tag', level === 'Beginner' ? 'tag-easy' : 'tag-mid']}>{level}</span>
+            <span>{d.rows[0].length} × {d.rows.length} {unit}</span>
+            <span>{colourCount(d)} colours</span>
+          </span>
+        </a>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 10px;
+  }
+  @media (min-width: 700px) {
+    .pattern-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1100px) {
+    .pattern-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 14px; }
+  }
+  .pattern-grid li[hidden] { display: none; }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+  }
+  .plate {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    position: relative;
+    overflow: hidden;
+    background-image:
+      linear-gradient(var(--grid-line, rgba(26, 32, 30, 0.07)) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line, rgba(26, 32, 30, 0.07)) 1px, transparent 1px);
+    background-size: 12px 12px;
+    transition: transform 220ms var(--ease-out);
+  }
+  .plate-img {
+    position: absolute;
+    inset: 10%;
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+  }
+  .pixelated { image-rendering: pixelated; }
+  .card:hover .plate { transform: translateY(-4px) rotate(-0.6deg); }
+  .card:focus-visible { outline: 3px solid var(--color-action); outline-offset: 4px; }
+  .card-name {
+    font-size: var(--step-lead);
+    line-height: 1.2;
+    font-weight: 500;
+  }
+  .card:hover .card-name { text-decoration: underline; text-decoration-thickness: 2px; }
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    color: var(--color-muted, inherit);
+  }
+  .tag {
+    padding: 1px 8px 0;
+    color: var(--color-sheet-ink);
+  }
+  .tag-easy { background: #b9d89a; }
+  .tag-mid { background: #f2c48f; }
+  @media (prefers-reduced-motion: reduce) {
+    .plate { transition: none; }
+  }
+</style>

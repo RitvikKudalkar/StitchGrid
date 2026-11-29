@@ -1,0 +1,361 @@
+---
+// One Christmas pattern (docs/christmans-plan.md §1): /christmas/{design}-cross-stitch. The cross
+// stitch chart with its DMC key and PDF, then the same design as Perler beads, pixel art and,
+// where it suits, a tapestry crochet row guide.
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PatternGallery from '../../components/christmas/PatternGallery.astro';
+import MoreChristmas from '../../components/christmas/MoreChristmas.astro';
+import { designs, type Design } from '../../data/christmas/designs';
+import { categoryBySlug, imageAlt, imagePath, imageSize, patternPath } from '../../data/christmas/categories';
+import { colourCount, crochetRows, designPattern, difficulty, perlerSize, sizeOn, skeinsNeeded, stitchCount } from '../../data/christmas/patterns';
+import { symbolFor, symbolSvg } from '../../engine/symbols';
+import { hexToRgb, luminance } from '../../engine/color';
+import { AUTHOR, SITE_NAME, SITE_URL } from '../../data/site';
+
+export function getStaticPaths() {
+  return designs.map((design) => ({ params: { slug: `${design.slug}-cross-stitch` }, props: { design } }));
+}
+
+interface Props {
+  design: Design;
+}
+
+const { design } = Astro.props;
+const cross = designPattern(design, 'cross-stitch');
+const perler = designPattern(design, 'perler');
+const pixel = designPattern(design, 'pixel');
+const w = design.rows[0].length;
+const h = design.rows.length;
+const level = difficulty(design);
+const colours = colourCount(design);
+const stitches = stitchCount(design);
+const beads = perlerSize(design);
+const size = imageSize(design);
+const lower = design.name.toLowerCase();
+const titleCase = design.name.replace(/\b\w/g, (c) => c.toUpperCase());
+const crossCat = categoryBySlug('christmas-cross-stitch-patterns');
+
+const fullTitle = `${titleCase} Cross Stitch Pattern (Free PDF)`;
+const pageTitle = fullTitle.length + SITE_NAME.length + 3 <= 60 ? `${fullTitle} | ${SITE_NAME}` : fullTitle;
+const description = `Free ${lower} cross stitch pattern: ${w} × ${h} stitches, ${colours} DMC colours, ${level.toLowerCase()}. Printable PDF chart, plus Perler bead and pixel art versions.`;
+const url = `${SITE_URL}${patternPath(design)}`;
+
+// Symbols on a coloured swatch, drawn in the ink the chart uses on that colour.
+const ink = (hex: string) => (luminance(hexToRgb(hex)) > 0.3 ? '#1a201e' : '#ece9e0');
+const keyRows = cross.colors.map((c, i) => ({ ...c, i, symbol: symbolSvg(symbolFor(i), ink(c.hex), 22), skeins: skeinsNeeded(c.count, 14, 2) }));
+
+// Related: the same kind of design first, then the rest, five in all.
+const related = [...designs.filter((d) => d.group === design.group && d.slug !== design.slug), ...designs.filter((d) => d.group !== design.group)].slice(0, 5);
+
+const stored = (p: ReturnType<typeof designPattern>) => ({ ...p, cells: [...p.cells] });
+const pageData = JSON.stringify({ title: `${design.name} cross stitch pattern`, slug: design.slug, patterns: { 'cross-stitch': stored(cross), perler: stored(perler), pixel: stored(pixel) } });
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: `${design.name} cross stitch pattern`,
+    description,
+    url,
+    image: (['cross-stitch-pattern', 'perler-bead-pattern', 'pixel-art'] as const).map((k) => `${SITE_URL}${imagePath(design, k)}`),
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    keywords: `${lower} cross stitch pattern, christmas cross stitch, free cross stitch pattern, ${lower} perler beads, ${lower} pixel art`,
+    author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url },
+    publisher: { '@id': `${SITE_URL}/#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Christmas', item: `${SITE_URL}/christmas` },
+      { '@type': 'ListItem', position: 3, name: crossCat.h1, item: `${SITE_URL}/${crossCat.slug}` },
+      { '@type': 'ListItem', position: 4, name: design.name, item: url },
+    ],
+  },
+];
+---
+
+<Layout title={pageTitle} description={description} ogImage={imagePath(design, 'cross-stitch-pattern')} ogImageSize={size} ogImageAlt={imageAlt(design, 'cross-stitch-pattern')} schema={schema}>
+  <Header />
+
+  <main id="main" tabindex="-1" class="flex-1 w-full outline-none">
+    <nav class="wrap pt-xl small crumbs" aria-label="Breadcrumb">
+      <a href="/" class="link">Home</a> / <a href="/christmas" class="link">Christmas</a> / <a href={`/${crossCat.slug}`} class="link">Cross stitch</a> / <span aria-current="page">{design.name}</span>
+    </nav>
+
+    <section class="wrap pt-2xl hero">
+      <div class="hero-text">
+        <h1 class="display-xl pattern-title">{design.name} cross stitch pattern</h1>
+        <p class="lead mt-lg max-w-[46ch]">{design.about}</p>
+        <dl class="facts slip mt-2xl tabular">
+          <div><dt>Level</dt><dd>{level}</dd></div>
+          <div><dt>Stitches</dt><dd>{w} × {h} ({stitches} in all)</dd></div>
+          <div><dt>Colours</dt><dd>{colours} DMC threads</dd></div>
+          <div><dt>On 14-count</dt><dd>{sizeOn(design, 14)}</dd></div>
+          <div><dt>On 18-count</dt><dd>{sizeOn(design, 18)}</dd></div>
+        </dl>
+        <div class="flex flex-wrap items-end gap-sm mt-xl">
+          <button type="button" class="btn-primary" data-download="pdf">Download the PDF chart</button>
+          <label class="paper small">Paper
+            <select class="field" data-paper>
+              <option value="a4">A4</option>
+              <option value="letter">US Letter</option>
+            </select>
+          </label>
+        </div>
+        <p class="small text-muted mt-sm">Free for personal use. The PDF has a symbol chart, the DMC thread list and the finished size.</p>
+      </div>
+      <figure class="hero-plate sheet">
+        <img src={imagePath(design, 'cross-stitch-pattern')} width={size.width} height={size.height} alt={imageAlt(design, 'cross-stitch-pattern')} loading="eager" fetchpriority="high" />
+        <figcaption class="small muted">A computer render of the finished stitching on 14-count Aida.</figcaption>
+      </figure>
+    </section>
+
+    <section id="cross-stitch" class="wrap section-gap" aria-labelledby="chart-title">
+      <h2 id="chart-title" class="display-lg">The chart</h2>
+      <p class="mt-md max-w-[60ch]">Each square is one cross stitch. Start in the centre, marked by the arrows, and work outwards. Point at a thread in the key to pick out its stitches.</p>
+      <div class="chart-grid mt-xl">
+        <div class="sheet chart-box">
+          <div class="modes small" role="group" aria-label="Chart view">
+            <button type="button" data-mode="colour" aria-pressed="true">Colour</button>
+            <button type="button" data-mode="symbols" aria-pressed="false">Symbols</button>
+            <button type="button" data-mode="made" aria-pressed="false">As stitched</button>
+          </div>
+          <canvas data-chart class="chart" aria-label={`${design.name} cross stitch chart, ${w} by ${h} stitches`} role="img"></canvas>
+        </div>
+        <div class="key-box slip">
+          <table class="key tabular small">
+            <caption class="title">Thread key (DMC, 2 strands on 14-count)</caption>
+            <thead><tr><th scope="col"><span class="sr-only">Symbol</span></th><th scope="col">DMC</th><th scope="col">Colour</th><th scope="col">Stitches</th><th scope="col">Skeins</th></tr></thead>
+            <tbody>
+              {keyRows.map((r) => (
+                <tr data-key-row={r.i}>
+                  <td><span class="swatch" style={`background:${r.hex}`} set:html={r.symbol} /></td>
+                  <td>{r.code}</td>
+                  <td>{r.name}</td>
+                  <td>{r.count}</td>
+                  <td>{r.skeins}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <button type="button" class="btn-secondary mt-lg" data-download-png="cross-stitch">Download the chart as an image</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="perler-beads" class="wrap section-gap craft-row" aria-labelledby="perler-title">
+      <figure class="sheet craft-plate">
+        <img src={imagePath(design, 'perler-bead-pattern')} width={size.width} height={size.height} alt={imageAlt(design, 'perler-bead-pattern')} loading="lazy" decoding="async" />
+      </figure>
+      <div>
+        <h2 id="perler-title" class="display-lg">{design.name} Perler bead pattern</h2>
+        <p class="mt-md max-w-[52ch]">The same design in Perler beads: {stitches} beads, {beads.cm} once ironed, on {beads.boards === 1 ? 'one large square pegboard' : `${beads.boards} large square pegboards`}. Hama midi and Artkal S beads are the same size.</p>
+        <table class="key tabular small mt-lg">
+          <caption class="sr-only">Perler bead colours and counts</caption>
+          <thead><tr><th scope="col"><span class="sr-only">Colour</span></th><th scope="col">Perler</th><th scope="col">Colour</th><th scope="col">Beads</th></tr></thead>
+          <tbody>
+            {perler.colors.map((c) => (
+              <tr><td><span class="swatch" style={`background:${c.hex}`} /></td><td>{c.code}</td><td>{c.name}</td><td>{c.count}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <button type="button" class="btn-secondary mt-lg" data-download-png="perler">Download the bead chart</button>
+        <p class="small mt-md"><a href="/christmas-perler-bead-patterns" class="link">More Christmas Perler bead patterns</a></p>
+      </div>
+    </section>
+
+    <section id="pixel-art" class="wrap section-gap craft-row" aria-labelledby="pixel-title">
+      <figure class="sheet craft-plate">
+        <img src={imagePath(design, 'pixel-art')} width={size.width} height={size.height} alt={imageAlt(design, 'pixel-art')} loading="lazy" decoding="async" class="pixelated" />
+      </figure>
+      <div>
+        <h2 id="pixel-title" class="display-lg">{design.name} pixel art</h2>
+        <p class="mt-md max-w-[52ch]">As pixel art it's a {w} × {h} sprite. Download it as a crisp image, colour it onto graph paper, or build it in blocks: one square is one pixel, bead or block.</p>
+        <button type="button" class="btn-secondary mt-lg" data-download-png="pixel">Download the pixel art</button>
+        <p class="small mt-md"><a href="/christmas-pixel-art" class="link">More Christmas pixel art</a></p>
+      </div>
+    </section>
+
+    {design.crochet && (
+      <section id="crochet" class="wrap section-gap" aria-labelledby="crochet-title">
+        <h2 id="crochet-title" class="display-lg">Tapestry crochet, row by row</h2>
+        <p class="mt-md max-w-[60ch]">Use the pixel art above as your chart: one square is one single crochet. Start at the bottom with a chain of {w + 1}, then work {h} rows. Carry the colours you aren't using inside your stitches.</p>
+        <details class="rows-box mt-xl">
+          <summary class="title">Show all {h} rows</summary>
+          <ol class="rows tabular small mt-md">
+            {crochetRows(design).map((r) => (
+              <li><strong>Row {r.row}</strong> <span class="muted-ink">({r.side}):</span> {r.runs.map((run) => `${run.count} ${run.colour}`).join(', ')}</li>
+            ))}
+          </ol>
+        </details>
+        <p class="small mt-md"><a href="/christmas-crochet-charts" class="link">More Christmas crochet charts</a></p>
+      </section>
+    )}
+
+    <section class="wrap section-gap">
+      <div class="thread-field make-own">
+        <div>
+          <h2 class="display-lg">Make your own Christmas pattern</h2>
+          <p class="mt-md max-w-[52ch]">Turn a photo of your tree, your pet in a jumper or a family snap into a cross stitch chart in Christmas reds, greens and golds. Free, and your photo never leaves your device.</p>
+        </div>
+        <a href="/cross-stitch-pattern-maker?palette=christmas" class="btn-primary make-btn">Open the pattern maker</a>
+      </div>
+    </section>
+
+    <section class="wrap section-gap" aria-labelledby="related-title">
+      <h2 id="related-title" class="display-lg mb-2xl">More Christmas patterns</h2>
+      <PatternGallery designs={related} kind="cross-stitch-pattern" />
+    </section>
+
+    <MoreChristmas />
+  </main>
+
+  <Footer />
+</Layout>
+
+<script type="application/json" id="pattern-data" set:html={pageData} />
+
+<script>
+  import '../../scripts/christmas-pattern';
+</script>
+
+<style>
+  .crumbs a { margin-inline: 2px; }
+  .hero {
+    display: grid;
+    gap: var(--spacing-3xl);
+    align-items: start;
+  }
+  @media (min-width: 960px) {
+    .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--spacing-4xl); }
+  }
+  .pattern-title {
+    font-size: clamp(2.4rem, 1rem + 5vw, 6rem);
+    max-width: 14ch;
+  }
+  .facts {
+    display: grid;
+    gap: 6px 24px;
+    padding: var(--spacing-lg);
+    max-width: 34rem;
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 12px;
+  }
+  .facts dt { color: var(--color-sheet-muted); }
+  .paper { display: flex; flex-direction: column; gap: 4px; }
+  .paper .field { min-height: 52px; width: auto; }
+  .hero-plate {
+    margin: 0;
+    padding: clamp(16px, 3vw, 32px);
+    transform: rotate(1.2deg);
+  }
+  .hero-plate img,
+  .craft-plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
+  }
+  .hero-plate figcaption { margin-top: 12px; }
+  .chart-grid {
+    display: grid;
+    gap: var(--spacing-xl);
+    align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .chart-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  }
+  .chart-box { padding: 12px; }
+  .chart { display: block; width: 100%; }
+  .modes {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .modes button {
+    padding: 8px 14px;
+    min-height: 40px;
+    cursor: pointer;
+    background: var(--color-sheet-raised);
+  }
+  .modes button[aria-pressed='true'] {
+    background: var(--color-sheet-ink);
+    color: var(--color-sheet);
+  }
+  .key-box { padding: var(--spacing-lg); }
+  .key {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .key caption {
+    text-align: left;
+    margin-bottom: 8px;
+  }
+  .key th {
+    text-align: left;
+    font-weight: 500;
+  }
+  .key th,
+  .key td {
+    padding: 7px 10px 7px 0;
+    border-bottom: 1px solid currentColor;
+    border-color: color-mix(in srgb, currentColor 18%, transparent);
+  }
+  .key tbody tr:hover { background: var(--color-sheet-raised); }
+  #perler-beads .key,
+  #perler-beads .key tbody tr:hover { background: transparent; }
+  .swatch {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    outline: 1px solid rgba(26, 32, 30, 0.25);
+    outline-offset: -1px;
+  }
+  .craft-row {
+    display: grid;
+    gap: var(--spacing-2xl);
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .craft-row { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: var(--spacing-4xl); }
+    #pixel-art figure { order: 2; }
+  }
+  .craft-plate {
+    margin: 0;
+    padding: clamp(16px, 3vw, 32px);
+  }
+  .pixelated { image-rendering: pixelated; }
+  .rows-box summary { cursor: pointer; width: fit-content; }
+  .rows { list-style: none; columns: 1; }
+  @media (min-width: 900px) {
+    .rows { columns: 2; column-gap: var(--spacing-3xl); }
+  }
+  .rows li {
+    break-inside: avoid;
+    padding: 6px 0;
+  }
+  .muted-ink { color: var(--color-muted); }
+  .make-own {
+    display: grid;
+    gap: var(--spacing-xl);
+    padding: clamp(28px, 5vw, 64px);
+    align-items: end;
+  }
+  @media (min-width: 900px) {
+    .make-own { grid-template-columns: 1fr auto; }
+  }
+  .make-btn {
+    background: var(--color-thread-ink);
+    color: var(--color-thread);
+  }
+</style>

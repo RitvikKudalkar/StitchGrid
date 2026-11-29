@@ -1,0 +1,39 @@
+---
+// The row of Christmas sections under each Christmas heading: the hub and the six categories,
+// the current one marked. Keeps every Christmas page one click from every other.
+import { categories } from '../../data/christmas/categories';
+
+interface Props {
+  current: string;
+}
+
+const { current } = Astro.props;
+const links = [{ href: '/christmas', label: 'All patterns' }, ...categories.map((c) => ({ href: `/${c.slug}`, label: c.short }))];
+---
+
+<nav class="xmas-tabs small" aria-label="Christmas patterns">
+  {links.map((l) => (
+    <a href={l.href} aria-current={l.href === current ? 'page' : undefined}>{l.label}</a>
+  ))}
+</nav>
+
+<style>
+  .xmas-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .xmas-tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 6px 14px 4px;
+    background: var(--color-mat-raised);
+    clip-path: polygon(0 100%, 0 var(--tab-cut), var(--tab-cut) 0, calc(100% - var(--tab-cut)) 0, 100% var(--tab-cut), 100% 100%);
+  }
+  .xmas-tabs a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .xmas-tabs a[aria-current='page'] {
+    background: var(--color-thread);
+    color: var(--color-thread-ink);
+  }
+</style>

@@ -11,6 +11,8 @@ export interface PaletteChoice {
   id: string;
   label: string;
   filter?: PaletteFilter;
+  /** Chosen on load when the page URL has ?palette={preset}, e.g. ?palette=christmas. */
+  preset?: string;
 }
 
 export interface CraftConfig {
@@ -47,7 +49,10 @@ export const crafts: Record<CraftId, CraftConfig> = {
     label: 'Cross stitch',
     unit: 'stitches',
     brand: 'DMC',
-    palettes: [{ id: 'dmc', label: 'DMC stranded cotton' }],
+    palettes: [
+      { id: 'dmc', label: 'DMC stranded cotton' },
+      { id: 'dmc-christmas', label: 'Christmas colours (DMC)', preset: 'christmas' },
+    ],
     width: { min: 30, max: 300, value: 100 },
     colours: { min: 2, max: 60, value: 20 },
     made: 'stitch',
@@ -70,6 +75,7 @@ export const crafts: Record<CraftId, CraftConfig> = {
       { id: 'pico8', label: 'PICO-8 (16 colours)' },
       { id: 'nes', label: '8-bit console (55 colours)' },
       { id: 'gameboy', label: 'Handheld green (4 colours)' },
+      { id: 'dmc-christmas', label: 'Christmas colours', preset: 'christmas' },
     ],
     width: { min: 8, max: 256, value: 64 },
     colours: { min: 2, max: 64, value: 16 },
