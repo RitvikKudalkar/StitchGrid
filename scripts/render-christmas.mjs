@@ -2,7 +2,7 @@
 //   {slug}-cross-stitch-pattern.png  stitches on Aida (the "As made" look)
 //   {slug}-perler-bead-pattern.png   ironed-flat beads on a pale board
 //   {slug}-pixel-art.png             crisp pixels
-// plus tall 1000 × 1500 Pinterest pins into christmas-pins/ (not part of the site).
+// plus tall 1000 × 1500 Pinterest pins into public/images/christmas/pins/ (served, so Pinterest's bulk upload can fetch them).
 // Run with `npm run render:christmas` after changing a design.
 // `--sheet <file>` also writes a contact sheet of every design, for checking the drawings.
 
@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = path.resolve(import.meta.dirname, '..');
 const out = path.join(root, 'public/images/christmas');
-const pins = path.join(root, 'christmas-pins');
+const pins = path.join(root, 'public/images/christmas/pins');
 fs.mkdirSync(out, { recursive: true });
 fs.mkdirSync(pins, { recursive: true });
 const sheetArg = process.argv.indexOf('--sheet');
